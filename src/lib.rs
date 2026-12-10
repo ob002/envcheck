@@ -7,6 +7,10 @@
 //!
 //! Checks only fire on data that is present. A missing field skips the
 //! check; it never counts as evidence.
+//!
+//! Removed after a real-browser run: empty `timezone`, empty `languages` and
+//! "available screen == full screen" all appeared on a real person's Brave on
+//! Linux too, so they do not separate humans from agents in this report.
 
 pub mod asn;
 pub mod report;
@@ -54,10 +58,7 @@ pub fn evaluate(r: &Report) -> Vec<Finding> {
         hosting_asn,
         declared_agent_ua,
         tz_geo_mismatch,
-        tz_name_missing,
-        empty_languages,
         desktop_without_render_stack,
-        screen_without_os_chrome,
     ] {
         if let Some(f) = check(r) {
             out.push(f);
@@ -126,34 +127,6 @@ fn tz_geo_mismatch(r: &Report) -> Option<Finding> {
     })
 }
 
-/// Intl reported no IANA zone name. Every shipping browser returns one;
-/// an empty value means the field was stripped or the runtime is stubbed.
-fn tz_name_missing(r: &Report) -> Option<Finding> {
-    match r.payload.os.timezone.as_deref() {
-        Some(tz) if tz.trim().is_empty() => Some(Finding {
-            code: "TZ_NAME_MISSING",
-            domain: "consistency",
-            weight: 10,
-            detail: "Intl timeZone empty".into(),
-        }),
-        _ => None,
-    }
-}
-
-/// `navigator.languages` is an empty list. Browsers always report at least
-/// the UI language; only stubbed or headless runtimes return [].
-fn empty_languages(r: &Report) -> Option<Finding> {
-    match &r.payload.os.languages {
-        Some(l) if l.is_empty() => Some(Finding {
-            code: "LOCALE_LANGUAGES_EMPTY",
-            domain: "consistency",
-            weight: 15,
-            detail: "navigator.languages=[]".into(),
-        }),
-        _ => None,
-    }
-}
-
 fn is_desktop(r: &Report) -> bool {
     let os = &r.payload.os;
     let mobile = os.user_agent_data.mobile == Some(true);
@@ -171,8 +144,9 @@ fn is_desktop(r: &Report) -> bool {
 }
 
 /// Desktop browser with no WebGL, no WebGPU and no speech voices.
-/// Any one of these can be off on a real machine; all three off together is
-/// the signature of a headless/VM runtime without a GPU or audio stack.
+/// A real Linux desktop can lack WebGPU and voices (seen on a real Brave
+/// session), but it still has WebGL. All three missing together is the
+/// signature of a headless/VM runtime without a GPU.
 fn desktop_without_render_stack(r: &Report) -> Option<Finding> {
     if !is_desktop(r) {
         return None;
@@ -190,29 +164,6 @@ fn desktop_without_render_stack(r: &Report) -> Option<Finding> {
         domain: "vm",
         weight: 20,
         detail: "webgl=false webgpu=false speechVoices=0 on desktop UA".into(),
-    })
-}
-
-/// Available screen equals full screen on a desktop OS: no taskbar, dock or
-/// panel, which is what a bare virtual framebuffer (Xvfb) looks like.
-/// Kept low-weight: auto-hidden taskbars do this on real machines too.
-fn screen_without_os_chrome(r: &Report) -> Option<Finding> {
-    if !is_desktop(r) {
-        return None;
-    }
-    let full = r.payload.hardware.screen_resolution?;
-    let avail = r.payload.hardware.available_screen_resolution?;
-    if full != avail {
-        return None;
-    }
-    Some(Finding {
-        code: "SCREEN_NO_OS_CHROME",
-        domain: "vm",
-        weight: 5,
-        detail: format!(
-            "screen={}x{} avail={}x{}",
-            full[0], full[1], avail[0], avail[1]
-        ),
     })
 }
 

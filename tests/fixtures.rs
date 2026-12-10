@@ -26,10 +26,7 @@ fn captured_agent_session_fires_every_check() {
             "NET_HOSTING_ASN",
             "UA_DECLARED_AUTOMATION",
             "TZ_GEO_MISMATCH",
-            "TZ_NAME_MISSING",
-            "LOCALE_LANGUAGES_EMPTY",
             "DESKTOP_NO_RENDER_STACK",
-            "SCREEN_NO_OS_CHROME",
         ]
     );
 }
@@ -48,7 +45,7 @@ fn agent_crosses_threshold_even_without_the_ua_token() {
     // checks alone must still push it over the line.
     let mut r = load("agent_gcp_playground.json");
     r.payload.os.user_agent = Some(
-        "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36".into(),
+        "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36".into(),
     );
     let f = evaluate(&r);
     assert!(!f.iter().any(|x| x.code == "UA_DECLARED_AUTOMATION"));
@@ -57,7 +54,24 @@ fn agent_crosses_threshold_even_without_the_ua_token() {
 }
 
 #[test]
-fn ordinary_human_session_is_silent() {
+fn real_human_brave_linux_session_is_silent() {
+    // Real laptop: empty timezone name, empty languages, avail == full screen,
+    // no WebGPU, no voices. None of that may fire.
+    let r = load("human_brave_linux_real.json");
+    assert!(codes(&r).is_empty(), "{:?}", codes(&r));
+}
+
+#[test]
+fn real_human_session_stays_silent_even_without_touch() {
+    // Same real machine treated as a plain desktop (no touchscreen): WebGL is
+    // present, so the render-stack check must still stay quiet.
+    let mut r = load("human_brave_linux_real.json");
+    r.payload.hardware.max_touch_points = Some(0);
+    assert!(codes(&r).is_empty(), "{:?}", codes(&r));
+}
+
+#[test]
+fn synthetic_windows_human_session_is_silent() {
     let r = load("human_nairobi_synthetic.json");
     assert!(codes(&r).is_empty(), "{:?}", codes(&r));
 }
@@ -91,9 +105,7 @@ fn mobile_is_never_treated_as_gpu_less_desktop() {
     let mut r = load("agent_gcp_playground.json");
     r.payload.os.platform = Some("Linux armv8l".into());
     r.payload.hardware.max_touch_points = Some(5);
-    let c = codes(&r);
-    assert!(!c.contains(&"DESKTOP_NO_RENDER_STACK"));
-    assert!(!c.contains(&"SCREEN_NO_OS_CHROME"));
+    assert!(!codes(&r).contains(&"DESKTOP_NO_RENDER_STACK"));
 }
 
 #[test]

@@ -1,0 +1,33 @@
+{
+  "_note": "Real session from a person's own laptop (Brave on Linux, Nairobi), reduced to the fields envcheck reads. IP address removed.",
+  "payload": {
+    "hardware": {
+      "maxTouchPoints": 10,
+      "screenResolution": [1536, 864],
+      "availableScreenResolution": [1536, 864],
+      "webgl": { "supported": true },
+      "webgpu": { "supported": false }
+    },
+    "os": {
+      "platform": "Linux x86_64",
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "userAgentData": { "available": true, "platform": "Linux", "mobile": false },
+      "timezone": "",
+      "timezoneOffset": -180,
+      "languages": [],
+      "speechSynthesis": { "available": false, "voiceCount": 0 }
+    }
+  },
+  "edge": {
+    "asn": 329183,
+    "asOrganization": "FLINK TECHNOLOGIES LTD",
+    "asnBad": false,
+    "country": "KE",
+    "latitude": -1.2841,
+    "longitude": 36.8155
+  },
+  "anomaly": {
+    "riskScore": 70,
+    "reasons": ["AUTOMATION_FRAMEWORK_DETECTED", "FEATURE_OPTIONAL_API_RESTRICTED"]
+  }
+}
