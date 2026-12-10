@@ -1,0 +1,31 @@
+{
+  "_note": "Hand-written control case, not a captured session. Shape follows the playground report; values describe an ordinary Windows laptop on a Kenyan home ISP.",
+  "payload": {
+    "hardware": {
+      "cores": 8,
+      "maxTouchPoints": 0,
+      "screenResolution": [1920, 1080],
+      "availableScreenResolution": [1920, 1032],
+      "webgl": { "supported": true },
+      "webgpu": { "supported": true }
+    },
+    "os": {
+      "platform": "Win32",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36",
+      "userAgentData": { "available": true, "platform": "Windows", "mobile": false },
+      "timezone": "Africa/Nairobi",
+      "timezoneOffset": -180,
+      "languages": ["en-US", "en", "sw"],
+      "speechSynthesis": { "available": true, "voiceCount": 3 }
+    }
+  },
+  "edge": {
+    "asn": 33771,
+    "asOrganization": "Safaricom Limited",
+    "asnBad": false,
+    "country": "KE",
+    "latitude": -1.2921,
+    "longitude": 36.8219
+  },
+  "anomaly": { "riskScore": 0, "reasons": [] }
+}
