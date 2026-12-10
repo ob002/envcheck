@@ -29,6 +29,12 @@ The captured report is in `fixtures/agent_gcp_playground.json`, unchanged.
 
 ## Result
 
+~~~
+$ cargo run -q -- fixtures/agent_gcp_playground.json
+engineRiskScore      55   (alert: false)
+riskScoreWithChecks  100  (alert: true)
+~~~
+
 The user-agent token is the easiest thing to hide, so one test strips it.
 The environment checks alone still put the same session over 70.
 
@@ -63,5 +69,10 @@ The environment checks alone still put the same session over 70.
 - The agent fixture is one session. The human fixture is synthetic.
 
 ## Run
+
+~~~
+cargo test
+cargo run -- <report.json>
+~~~
 
 MIT licensed.
